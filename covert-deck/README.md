@@ -33,23 +33,8 @@ like the gherkin 30%) [pinout](https://github.com/AbeNaws/cardkb-updated?tab=rea
 
 ### Software
 
-```sh
-# eSpeak NG
-sudo apt install espeakng
-
-# python module
-uv pip install espeakng
-
-# preferred editor for official writerdecks
-sudo apt install wordgrinder
-
-# terminal 1 - create a test export to trigger tts
-cd src
-wordgrinder somefile.wg # export as text (foo.txt0
-
-# terminal 2 - should start speaking when the file is exported
-./src/watch-and-speak.sh
-```
+- eSpeak NG `sudo apt install espeakng`
+  - Python module `pip install espeakng`
 
 ## Set up notes
 
@@ -102,8 +87,11 @@ python colour-control.py # to cycle through colours whilst using trackball
 
 ### setup cardkb
 
+What we're aiming for is something that can be read over ssh for development,
+but also works locally as as uinput device
+
 ```sh
-uv pip install smbus python-uinput
+uv pip install smbus python-uinput cardkb
 gh repo clone ian-antking/cardkb
 cd cardkb
 i2cdetect -y 1
@@ -149,6 +137,29 @@ E: CURRENT_TAGS=:power-switch:
 > You may need to jiggle the grove connector until the activity light on the 
 keyboard lights up on key press and the device shows up on i2cdetect.
 
-> [!WARNING]
-> We won't be able to see any keystokes via SSH, so you need HDMI or serial to 
-verify properly
+
+How to get cardkb input in ssh
+
+```sh
+uv pip install evdev
+```
+
+```python
+devices = [evdev.InputDevice(path) for path in evdev.list_devices()]
+
+for device in devices:
+..   print(device.path, device.name, device.phys)
+
+# /dev/input/event4 python-uinput # <-- this one
+# /dev/input/event3 vc4-hdmi HDMI Jack ALSA
+# /dev/input/event2 vc4-hdmi vc4-hdmi/input0
+# /dev/input/event1 not this one
+# /dev/input/event0 not this one too
+
+for event in devices[0].read_loop():
+...     if event.type == evdev.ecodes.EV_KEY:
+...         print(evdev.categorize(event))
+
+# key event at 1763299994.627095, 47 (KEY_V), down
+# key event at 1763299994.627095, 47 (KEY_V), up
+```

@@ -1,0 +1,24 @@
+# /etc/systemd/system/clock_bot.service
+# sudo systemctl daemon-reload
+# sudo systemctl start clock_bot.service
+# sudo systemctl enable clock_bot.service
+
+[Unit]
+Description=Clock Bot
+After=network.target
+
+[Service]
+Type=simple
+User=booyaa
+Group=booyaa
+WorkingDirectory=/home/booyaa/coding/hello-meshtastic
+ExecStart=/home/booyaa/coding/hello-meshtastic/.venv/bin/python /home/booyaa/coding/hello-meshtastic/clock_bot.py
+ExecStop=pkill -f clock_bot.py
+
+# Disable Python's buffering of STDOUT and STDERR, so that output from the
+# service shows up immediately in systemd's logs
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
